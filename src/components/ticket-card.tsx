@@ -13,7 +13,7 @@ export function TicketCard({ ticket, onClose }: { ticket: { id: string; token: s
   }, []);
   const url = `${window.location.origin}/t/${ticket.id}`;
   return (
-    <section ref={card} aria-label={`Ticket ${ticket.token}`} className="panel p-5" data-testid="ticket-card">
+    <section ref={card} aria-label={`Ticket ${ticket.token}`} className="panel p-5 max-lg:-order-1" data-testid="ticket-card">
       <div className="flex items-start justify-between gap-4">
         <h2 className="font-mono text-3xl">{ticket.token}</h2>
         <button type="button" className="btn btn-quiet -mr-2" onClick={onClose}><X size={16} strokeWidth={1.75} aria-hidden /> Close</button>

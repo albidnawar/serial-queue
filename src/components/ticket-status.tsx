@@ -26,7 +26,7 @@ export function TicketStatusView({ id, initial }: { id: string; initial: TicketV
             {data.appointmentAt && `, booked for ${clock(data.appointmentAt)}`}
           </p>
         </div>
-        <p className={`slip slip-big mt-3 w-full text-[7.5rem] ${data.status === "IN_SERVICE" ? "slip-now" : "slip-appointment"}`}>{data.token}</p>
+        <p className={`slip slip-big mt-3 w-full text-[7.5rem] ${data.status === "IN_SERVICE" ? "slip-now" : data.type === "APPOINTMENT" ? "slip-appointment" : "slip-walk-in"}`}>{data.token}</p>
         <div aria-live="polite" className="panel mt-3 px-5 py-5">
           <Status data={data} />
         </div>

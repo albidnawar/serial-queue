@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { devices, expect, test, type Page } from "@playwright/test";
 import { Client } from "pg";
 
 const client = new Client("postgresql://postgres:postgres@localhost:54329/queue_test");
@@ -114,6 +114,42 @@ test("a missed customer can return, and a bad link is explained", async ({ page 
   await expect(tokens(page)).toHaveText(["W1"]);
   expect((await page.goto("/t/not-a-real-ticket"))?.status()).toBe(404);
   await expect(page.getByText("This ticket link does not work")).toBeVisible();
+});
+
+test("on a phone, staff can add and call, and every control is big enough to tap", async ({ browser }) => {
+  const context = await browser.newContext({ ...devices["Pixel 7"], baseURL: "http://localhost:3100" });
+  const phone = await context.newPage();
+  await phone.goto("/");
+  const add = phone.getByRole("button", { name: "Add customer" });
+  await expect(add).toBeInViewport();
+  await expect(phone.getByLabel("Customer name")).toBeHidden();
+  await add.tap();
+  const small = await phone.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>("a, button, select, summary, .cells label, .field")]
+      .filter((e) => e.offsetHeight > 0 && e.offsetHeight < 44).map((e) => `${e.innerText} ${e.offsetHeight}`));
+  expect(small).toEqual([]);
+
+  await phone.getByLabel("Customer name").fill("Phone Desk Test");
+  await phone.getByRole("button", { name: "Add to queue" }).tap();
+  await expect(phone.getByTestId("ticket-card")).toBeInViewport();
+  await expect(phone.getByLabel("Customer name")).toBeHidden();
+  const link = await phone.getByRole("link", { name: "Open the customer's page" }).getAttribute("href");
+  await phone.getByRole("button", { name: "Call W1" }).tap();
+  await expect(phone.getByTestId("current-token")).toHaveText("W1");
+
+  await phone.goto(link!);
+  await expect(phone.locator(".slip")).toHaveClass(/slip-now/);
+  await context.close();
+});
+
+test("the customer page slip matches the kind of booking", async ({ page }) => {
+  await page.getByRole("button", { name: "Load sample day" }).click();
+  for (const [token, kind] of [["W4", /slip-walk-in/], ["A2", /slip-appointment/]] as const) {
+    await page.goto("/");
+    await page.getByRole("button", { name: `QR code for ${token}` }).click();
+    await page.goto((await page.getByRole("link", { name: "Open the customer's page" }).getAttribute("href"))!);
+    await expect(page.locator(".slip")).toHaveClass(kind);
+  }
 });
 
 test("no screen scrolls sideways on a small phone, even with long names", async ({ page }) => {

@@ -23,7 +23,7 @@
   .on-ink .slip-walk-in { background: var(--color-ink-rule); color: var(--color-paper-3); }
   .slip-absent { mask: none; border: 1px dashed var(--color-line); background: transparent; color: var(--color-ink); }
   .slip-now { background: var(--color-now); color: var(--color-ink); }
-  .slip-big { height: auto; border-radius: 0.09em; padding: 0.14em 0.3em; letter-spacing: -0.04em; --notch: 0.09em; }
+  .slip-big { height: auto; border-radius: 0.09em; padding: 0.14em 0.3em; letter-spacing: -0.01em; --notch: 0.09em; }
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 40px; padding: 0 1rem;
@@ -55,6 +55,7 @@
   .cells label:has(:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 1px; }
 
   .panel { border: 1px solid var(--color-rule); border-radius: var(--radius-panel); background: var(--color-paper-3); }
+  @media (width >= 64rem) { .add-panel { padding: 1.25rem; border: 1px solid var(--color-rule); border-radius: var(--radius-panel); background: var(--color-paper-3); } }
   .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
   .panel-head h2 { font-size: var(--text-lg); }
   .tag { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 4px; background: color-mix(in oklab, var(--color-now) 45%, var(--color-paper-3)); color: var(--color-ink); font-size: var(--text-xs); line-height: 1.35; white-space: nowrap; }
@@ -72,5 +73,5 @@
 }
 
 @media (pointer: coarse) {
-  .btn, .btn-quiet, .btn-small { min-height: 44px; }
+  .btn, .btn-quiet, .btn-small, .cells label { min-height: 44px; }
 }

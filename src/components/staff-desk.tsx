@@ -54,7 +54,6 @@ export function StaffDesk({ initial }: { initial: StaffView }) {
           <h1 className="text-xl">Serial</h1>
           <p className="text-sm text-muted">{longDay(data.now)}, <span className="figure text-ink">{clock(data.now)}</span></p>
           <nav className="flex items-center gap-1 text-sm max-sm:-ml-2.5 max-sm:w-full sm:ml-auto">
-            <a href="#add" className="btn btn-quiet lg:hidden">Add customer</a>
             <Link href="/board" target="_blank" className="btn btn-quiet"><Monitor size={16} strokeWidth={1.75} aria-hidden /> Public board</Link>
           </nav>
         </div>
@@ -62,7 +61,8 @@ export function StaffDesk({ initial }: { initial: StaffView }) {
       {stale && <StaleNotice since={data.now} />}
 
       <main className="mx-auto grid w-full max-w-[var(--page)] grid-cols-1 items-start gap-x-12 gap-y-10 px-4 pt-6 pb-24 lg:grid-cols-[minmax(0,1fr)_21rem] lg:px-8">
-        <div className="grid min-w-0 grid-cols-1 gap-10">
+        {/* On narrow screens both columns dissolve into one, so adding a customer can sit right under the plate. */}
+        <div className="contents min-w-0 grid-cols-1 gap-10 lg:grid">
           <NowPlate data={data} busy={busy} calling={busy && running === "call"} run={run} />
           <DayAhead data={data} />
           {empty ? (
@@ -78,7 +78,7 @@ export function StaffDesk({ initial }: { initial: StaffView }) {
           <Missed data={data} busy={busy} run={run} />
         </div>
 
-        <aside className="grid min-w-0 grid-cols-1 gap-8">
+        <aside className="contents min-w-0 grid-cols-1 gap-8 lg:grid">
           <AddCustomer services={data.services} now={data.now} onAdded={(result) => { setNotice(result); if (result.ok && result.ticket) showTicket(result.ticket); void refresh(); }} />
           {ticket && <TicketCard key={ticket.id} ticket={ticket} onClose={() => setTicket(null)} />}
           <Log data={data} />
@@ -121,7 +121,7 @@ function NowPlate({ data, busy, calling, run }: { data: StaffView; busy: boolean
   const { current, next } = data;
   const overrun = current ? current.elapsedMinutes - current.minutes : 0;
   return (
-    <section aria-label="Now serving and next" className="on-ink grid grid-cols-1 rounded-panel bg-ink text-paper-3 md:grid-cols-2">
+    <section aria-label="Now serving and next" className="on-ink grid grid-cols-1 rounded-panel max-lg:-order-2 bg-ink text-paper-3 md:grid-cols-2">
       <div className="flex flex-col p-5 lg:p-6">
         <h2 className="text-sm text-on-ink-muted">Now serving</h2>
         {current ? (

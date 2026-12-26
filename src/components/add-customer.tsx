@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { CalendarClock, Footprints, UserPlus } from "lucide-react";
+import { CalendarClock, ChevronDown, Footprints, UserPlus } from "lucide-react";
 import { addTicketAction, type ActionResult } from "@/app/actions";
 import { dhakaTime } from "@/lib/time";
 import type { StaffView } from "@/lib/views";
@@ -11,6 +11,8 @@ interface Props { services: StaffView["services"]; now: string; onAdded: (result
 export function AddCustomer({ services, now, onAdded }: Props) {
   const [type, setType] = useState<"WALK_IN" | "APPOINTMENT">("WALK_IN");
   const [error, setError] = useState<{ message: string; field?: string } | null>(null);
+  /** Only matters on narrow screens. Wide ones always show the form. */
+  const [open, setOpen] = useState(false);
   const [busy, startTransition] = useTransition();
   const form = useRef<HTMLFormElement>(null);
 
@@ -25,6 +27,7 @@ export function AddCustomer({ services, now, onAdded }: Props) {
         setError(null);
         form.current?.reset();
         setType("WALK_IN");
+        setOpen(false);
         onAdded(result);
       } else {
         setError(result);
@@ -37,9 +40,15 @@ export function AddCustomer({ services, now, onAdded }: Props) {
   const invalid = (field: string) => (error?.field === field ? { "aria-invalid": true, "aria-describedby": "add-error" } : {});
 
   return (
-    <section id="add" aria-labelledby="add-title" className="panel p-5">
-      <div className="panel-head"><h2 id="add-title">Add customer</h2></div>
-      <form ref={form} onSubmit={submit} noValidate className="mt-4 grid grid-cols-1 gap-4">
+    <section id="add" aria-label="Add customer" className="add-panel max-lg:-order-1">
+      <h2 className="text-lg max-lg:hidden">Add customer</h2>
+      <h2 className="lg:hidden">
+        <button type="button" className="btn min-h-12 w-full bg-paper-3 text-md" aria-expanded={open} aria-controls="add-form" onClick={() => setOpen(!open)}>
+          <UserPlus size={18} strokeWidth={1.75} aria-hidden /> Add customer
+          <ChevronDown size={18} strokeWidth={1.75} aria-hidden className={open ? "rotate-180" : ""} />
+        </button>
+      </h2>
+      <form id="add-form" ref={form} onSubmit={submit} noValidate className={`mt-4 grid-cols-1 gap-4 lg:grid ${open ? "grid" : "hidden"}`}>
         <fieldset>
           <legend className="sr-only">Booking type</legend>
           <div className="cells">
