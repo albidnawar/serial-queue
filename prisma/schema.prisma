@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TicketType {
+  WALK_IN
+  APPOINTMENT
+}
+
+enum TicketStatus {
+  BOOKED
+  WAITING
+  IN_SERVICE
+  COMPLETED
+  MISSED
+}
+
+enum EventType {
+  ADDED
+  ARRIVED
+  CALLED
+  COMPLETED
+  MISSED
+  RETURNED
+}
+
+model Service {
+  id      String   @id
+  name    String   @unique
+  minutes Int
+  sort    Int      @default(0)
+  tickets Ticket[]
+}
+
+model Ticket {
+  /// Random UUID. It doubles as the private link for the customer's status page.
+  id            String       @id @default(uuid())
+  /// Calendar day in Dhaka, "YYYY-MM-DD". Token numbers restart every day.
+  day           String
+  /// Counts up within a day and type: W1, W2 ... and A1, A2 ...
+  number        Int
+  type          TicketType
+  customerName  String
+  serviceId     String
+  service       Service      @relation(fields: [serviceId], references: [id])
+  status        TicketStatus
+  /// Appointments only.
+  appointmentAt DateTime?    @db.Timestamptz(3)
+  /// Null until the customer is in the building.
+  arrivedAt     DateTime?    @db.Timestamptz(3)
+  startedAt     DateTime?    @db.Timestamptz(3)
+  endedAt       DateTime?    @db.Timestamptz(3)
+  createdAt     DateTime     @default(now()) @db.Timestamptz(3)
+  events        QueueEvent[]
+
+  @@unique([day, type, number])
+  @@index([day, status])
+}
+
+model QueueEvent {
+  id       String    @id @default(uuid())
+  day      String
+  ticketId String
+  ticket   Ticket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  type     EventType
+  at       DateTime  @default(now()) @db.Timestamptz(3)
+  /// Plain-language explanation, e.g. why this person was called next.
+  reason   String?
+
+  @@index([day, at])
+}

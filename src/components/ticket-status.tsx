@@ -1,0 +1,108 @@
+"use client";
+
+import Link from "next/link";
+import { displayStart, displayWait, RULES } from "@/lib/queue-rules";
+import { clock } from "@/lib/time";
+import type { TicketView } from "@/lib/views";
+import { StaleNotice } from "./stale-notice";
+import { usePoll } from "./use-poll";
+
+const ordinal = (n: number) => {
+  const tail = n % 100 > 10 && n % 100 < 14 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th");
+  return `${n}${tail}`;
+};
+
+export function TicketStatusView({ id, initial }: { id: string; initial: TicketView }) {
+  const { data, stale } = usePoll(`/api/tickets/${id}`, initial);
+
+  return (
+    <>
+      {stale && <StaleNotice since={data.now} />}
+      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 py-6">
+        <h1 className="text-lg">Your token</h1>
+        <div className="mt-2 border-2 border-ink bg-ink px-5 pt-4 pb-6 text-paper">
+          <p className="text-[6rem] leading-none font-extrabold tracking-[-0.05em] text-accent-2">{data.token}</p>
+          <p className="mt-3 text-on-ink-muted">
+            {data.service}
+            {data.appointmentAt && `, booked for ${clock(data.appointmentAt)}`}
+          </p>
+        </div>
+        <div aria-live="polite" className="border-2 border-t-0 border-ink bg-paper-3 px-5 py-5">
+          <Status data={data} />
+        </div>
+        <p className="mt-6 text-sm text-muted">
+          {data.current && data.status !== "IN_SERVICE" && `Now serving ${data.current}. `}
+          Updated {clock(data.now)}. This page updates by itself.
+        </p>
+        <Link href="/board" className="mt-3 inline-flex min-h-11 items-center self-start text-sm underline">See the whole queue</Link>
+      </main>
+    </>
+  );
+}
+
+function Status({ data }: { data: TicketView }) {
+  switch (data.status) {
+    case "WAITING":
+      return (
+        <>
+          <h2 className="text-2xl">{data.position === 1 ? "You are next" : `You are ${ordinal(data.position ?? 0)} in line`}</h2>
+          <dl className="mt-4 grid grid-cols-2 border-t border-rule pt-3">
+            <div>
+              <dt className="text-sm text-muted">Estimated wait</dt>
+              <dd className="text-xl font-extrabold">{displayWait(data.waitMinutes ?? 0)}</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-muted">Around</dt>
+              <dd className="text-xl font-extrabold">{clock(displayStart(data.now, data.waitMinutes ?? 0))}</dd>
+            </div>
+          </dl>
+          {data.expectedAhead > 0 && (
+            <p className="mt-4 text-sm">
+              This includes time kept for {data.expectedAhead === 1 ? "a booked customer who is" : `${data.expectedAhead} booked customers who are`} still on the way.
+            </p>
+          )}
+          {data.lostSlot && (
+            <p className="mt-4 text-sm">You arrived more than {RULES.graceMinutes} minutes after your booked time, so you are queued by arrival time.</p>
+          )}
+          <p className="mt-4 text-sm">Your place can change, because appointments are called close to their booked time.</p>
+        </>
+      );
+    case "BOOKED":
+      return (
+        <>
+          <h2 className="text-2xl">You are booked for {data.appointmentAt && clock(data.appointmentAt)}</h2>
+          <p className="mt-3">
+            Tell the desk when you arrive. Your slot is kept for {RULES.graceMinutes} minutes after that time. Later than that, you queue by arrival time.
+          </p>
+        </>
+      );
+    case "IN_SERVICE":
+      return (
+        <>
+          <h2 className="text-2xl">It is your turn</h2>
+          <p className="mt-3">Please go to the desk now.</p>
+        </>
+      );
+    case "COMPLETED":
+      return (
+        <>
+          <h2 className="text-2xl">All done</h2>
+          <p className="mt-3">Thank you for your visit.</p>
+        </>
+      );
+    case "MISSED":
+      return (
+        <>
+          <h2 className="text-2xl">We missed you</h2>
+          <p className="mt-3">Your token was called or your booked time passed. Speak to the desk and they can put you back in the queue.</p>
+        </>
+      );
+    case "EXPIRED":
+      return (
+        <>
+          <h2 className="text-2xl">This token is from another day</h2>
+          <p className="mt-3">Tokens start again each day. Ask the desk for a new one.</p>
+        </>
+      );
+  }
+}
