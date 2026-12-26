@@ -1,48 +1,76 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: Wayfind (deal 2/3, seed token-queue-desk-salon-1f5b·469b2986·2026-12-26·r0)
- * nav: top bar · signature: the now-serving plate that names who is called next and why · states: loading, empty, error, full · wayfind: platform
- * axes: light/mono/cool · posture: committed · contrast: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, the board alone carries the large type */
-/* waive 64: mono is the material here, the face of a departure board */
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (ticket slips and a counter display) · redesign: restyle
+ * nav: top bar · signature: the ticket slip, and the day ahead drawn to scale from the queue rules · states: loading, empty, error, full
+ * axes: light/grotesk-sans/cool · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: E, amber is kept for whoever is being served now */
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./base.css" layer(base);
 
 @layer components {
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-    min-height: 40px; padding: 0 0.875rem; border: 2px solid currentColor;
-    font-weight: 800; font-size: var(--text-sm); line-height: 1.2; cursor: pointer; text-decoration: none;
-    transition: background-color var(--dur-micro) steps(1);
-  }
-  .btn:hover { background: color-mix(in oklab, currentColor 12%, transparent); }
-  .btn:active { transform: translateY(1px); }
-  .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
-  .btn-primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
-  .btn-primary:hover { background: var(--color-accent-deep); border-color: var(--color-accent-deep); }
-  .btn-row { min-height: 36px; padding: 0 0.625rem; font-weight: 500; border-width: 1px; }
-  .on-ink :focus-visible { outline-color: var(--color-accent-2); }
+  .figure { font-variant-numeric: tabular-nums; }
 
-  .field { display: block; width: 100%; min-height: 44px; padding: 0 0.75rem; border: 2px solid var(--color-ink); border-radius: 0; background: var(--color-paper-3); color: var(--color-ink); font-size: var(--text-md); }
-  .field:focus-visible { outline-offset: -4px; }
+  /* A paper token with a notch in each side. Fill says what kind of booking it is. */
+  .slip {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 3rem; height: 2rem; padding: 0 0.625rem;
+    border-radius: var(--radius-slip); background: var(--color-slip); color: var(--color-ink);
+    font-family: var(--font-mono); font-weight: 500; font-size: var(--text-md); line-height: 1; white-space: nowrap;
+    --notch: 4px;
+    mask: radial-gradient(circle var(--notch) at 0 50%, transparent 96%, black) left / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 50%, transparent 96%, black) right / 51% 100% no-repeat;
+  }
+  .slip-appointment { background: var(--color-ink); color: var(--color-paper-3); }
+  .on-ink .slip-appointment { background: var(--color-paper-3); color: var(--color-ink); }
+  .on-ink .slip-walk-in { background: var(--color-ink-rule); color: var(--color-paper-3); }
+  .slip-absent { mask: none; border: 1px dashed var(--color-line); background: transparent; color: var(--color-ink); }
+  .slip-now { background: var(--color-now); color: var(--color-ink); }
+  .slip-big { height: auto; border-radius: 0.09em; padding: 0.14em 0.3em; letter-spacing: -0.04em; --notch: 0.09em; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 40px; padding: 0 1rem;
+    border: 1px solid var(--color-line); border-radius: var(--radius-control);
+    font-weight: 500; font-size: var(--text-sm); line-height: 1.2; white-space: nowrap; cursor: pointer; text-decoration: none;
+    transition: background-color var(--dur-press) ease, transform var(--dur-press) var(--ease-out);
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+  .btn[aria-busy="true"] { opacity: 1; cursor: progress; }
+  .btn-primary { border-color: transparent; background: var(--color-accent); color: var(--color-accent-ink); }
+  .btn-quiet { min-height: 36px; padding: 0 0.625rem; border-color: transparent; color: var(--color-muted); }
+  .btn-small { min-height: 36px; padding: 0 0.75rem; }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover:not(:disabled) { background: color-mix(in oklab, currentColor 9%, transparent); }
+    .btn-quiet:hover:not(:disabled) { color: var(--color-ink); }
+    .btn-primary:hover:not(:disabled) { background: var(--color-accent-deep); }
+  }
+  .on-ink :focus-visible { outline-color: var(--color-now); }
+
+  .field { display: block; width: 100%; min-height: 44px; padding: 0 0.75rem; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-paper-3); color: var(--color-ink); font-size: var(--text-md); font-weight: 400; }
+  .field:focus-visible { outline-offset: -1px; }
   .field[aria-invalid="true"] { border-color: var(--color-error); }
 
-  .cells { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 2px solid var(--color-ink); }
-  .cells label { position: relative; display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; font-size: var(--text-sm); font-weight: 500; cursor: pointer; }
-  .cells label + label { border-left: 2px solid var(--color-ink); }
-  .cells label:hover { background: var(--color-paper-2); }
+  .cells { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: var(--radius-control); background: var(--color-paper-2); }
+  .cells label { position: relative; display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 40px; border-radius: 4px; font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); cursor: pointer; transition: background-color var(--dur-press) ease, color var(--dur-press) ease; }
   .cells input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  .cells label:has(:checked) { background: var(--color-ink); color: var(--color-paper); }
-  .cells label:has(:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  .cells label:has(:checked) { background: var(--color-paper-3); color: var(--color-ink); box-shadow: 0 0 0 1px var(--color-rule); }
+  .cells label:has(:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 1px; }
 
-  .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-bottom: 0.625rem; border-bottom: 2px solid var(--color-ink); }
+  .panel { border: 1px solid var(--color-rule); border-radius: var(--radius-panel); background: var(--color-paper-3); }
+  .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
   .panel-head h2 { font-size: var(--text-lg); }
-  .tag { display: inline-block; padding: 0.0625rem 0.375rem; background: var(--color-accent-2); color: var(--color-ink); font-size: var(--text-xs); font-weight: 500; white-space: nowrap; }
+  .tag { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 4px; background: color-mix(in oklab, var(--color-now) 45%, var(--color-paper-3)); color: var(--color-ink); font-size: var(--text-xs); line-height: 1.35; white-space: nowrap; }
 
   .queue { width: 100%; border-collapse: collapse; }
-  .queue th { padding: 0.5rem 0.75rem 0.5rem 0; text-align: left; font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); white-space: nowrap; }
-  .queue td { padding: 0.625rem 0.75rem 0.625rem 0; border-top: 1px solid var(--color-rule); vertical-align: middle; font-size: var(--text-sm); }
+  .queue th { padding: 0 1rem 0.5rem 0; text-align: left; font-size: var(--text-xs); font-weight: 400; color: var(--color-muted); white-space: nowrap; }
+  .queue td { padding: 0.75rem 1rem 0.75rem 0; border-top: 1px solid var(--color-rule); vertical-align: middle; }
+
+  .notice { transition: opacity var(--dur-enter) var(--ease-out), transform var(--dur-enter) var(--ease-out); }
+  @starting-style { .notice { opacity: 0; transform: translateY(100%); } }
+
+  /* Runs once when a new token is called, so people looking elsewhere catch the change. */
+  .called { animation: called 500ms var(--ease-out); }
+  @keyframes called { from { opacity: 0; transform: translateY(12%); } }
 }
 
 @media (pointer: coarse) {
-  .btn, .btn-row { min-height: 44px; }
+  .btn, .btn-quiet, .btn-small { min-height: 44px; }
 }

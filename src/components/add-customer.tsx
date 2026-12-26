@@ -37,35 +37,35 @@ export function AddCustomer({ services, now, onAdded }: Props) {
   const invalid = (field: string) => (error?.field === field ? { "aria-invalid": true, "aria-describedby": "add-error" } : {});
 
   return (
-    <section id="add" aria-labelledby="add-title">
+    <section id="add" aria-labelledby="add-title" className="panel p-5">
       <div className="panel-head"><h2 id="add-title">Add customer</h2></div>
       <form ref={form} onSubmit={submit} noValidate className="mt-4 grid grid-cols-1 gap-4">
         <fieldset>
           <legend className="sr-only">Booking type</legend>
           <div className="cells">
-            <label><input type="radio" name="type" value="WALK_IN" checked={type === "WALK_IN"} onChange={() => setType("WALK_IN")} /><Footprints size={16} aria-hidden /> Walk-in</label>
-            <label><input type="radio" name="type" value="APPOINTMENT" checked={type === "APPOINTMENT"} onChange={() => setType("APPOINTMENT")} /><CalendarClock size={16} aria-hidden /> Appointment</label>
+            <label><input type="radio" name="type" value="WALK_IN" checked={type === "WALK_IN"} onChange={() => setType("WALK_IN")} /><Footprints size={16} strokeWidth={1.75} aria-hidden /> Walk-in</label>
+            <label><input type="radio" name="type" value="APPOINTMENT" checked={type === "APPOINTMENT"} onChange={() => setType("APPOINTMENT")} /><CalendarClock size={16} strokeWidth={1.75} aria-hidden /> Appointment</label>
           </div>
         </fieldset>
-        <label className="grid gap-1 text-sm font-medium">
+        <label className="grid gap-1.5 text-sm">
           Customer name
           <input name="customerName" className="field" autoComplete="off" maxLength={60} {...invalid("customerName")} />
         </label>
-        <label className="grid gap-1 text-sm font-medium">
+        <label className="grid gap-1.5 text-sm">
           Service
           <select name="serviceId" className="field" defaultValue={services[0]?.id} {...invalid("serviceId")}>
             {services.map((s) => <option key={s.id} value={s.id}>{s.name}, {s.minutes} min</option>)}
           </select>
         </label>
         {type === "APPOINTMENT" && (
-          <label className="grid gap-1 text-sm font-medium">
+          <label className="grid gap-1.5 text-sm">
             Time today
             <input name="time" type="time" className="field" min={dhakaTime(new Date(now))} {...invalid("time")} />
           </label>
         )}
         {error && <p id="add-error" role="alert" className="text-sm font-medium text-error">{error.message}</p>}
-        <button type="submit" className="btn min-h-11" disabled={busy}>
-          <UserPlus size={18} aria-hidden /> {type === "WALK_IN" ? "Add to queue" : "Book appointment"}
+        <button type="submit" className="btn min-h-11" disabled={busy} aria-busy={busy}>
+          <UserPlus size={16} strokeWidth={1.75} aria-hidden /> {busy ? "Adding…" : type === "WALK_IN" ? "Add to queue" : "Book appointment"}
         </button>
       </form>
     </section>

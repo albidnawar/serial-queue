@@ -38,6 +38,8 @@ test("the sample day shows the rules at work", async ({ page }) => {
   await expect(page.getByTestId("current-token")).toHaveText("W2");
   await expect(tokens(page)).toHaveCount(4);
   await expect(page.getByTestId("queue").getByText("Came late")).toBeVisible();
+  // The strip shows the forecast in time order, including bookings still to arrive.
+  await expect(page.getByTestId("day-ahead")).toHaveAccessibleName(/^W2 now.*A2 about.*W4 about.*A4 about.*W5 about.*A3 about.*A5 about/);
   const label = await page.getByRole("button", { name: /^Finish and call/ }).innerText();
   await page.getByRole("button", { name: /^Finish and call/ }).click();
   await expect(page.getByTestId("current-token")).toHaveText(label.replace("Finish and call", "").trim());
@@ -49,7 +51,7 @@ test("an appointment is booked, checked in and goes ahead of a walk-in", async (
   test.skip(time(soon) < time(new Date()), "The booking would fall after midnight in Dhaka.");
 
   await addWalkIn(page, "Walk Test");
-  await page.getByText("Appointment", { exact: true }).click();
+  await page.locator("#add").getByText("Appointment", { exact: true }).click();
   await page.getByLabel("Customer name").fill("Booked Test");
   await page.getByLabel("Time today").fill(time(soon));
   await page.getByRole("button", { name: "Book appointment" }).click();

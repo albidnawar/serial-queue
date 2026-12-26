@@ -19,15 +19,15 @@ export function TicketStatusView({ id, initial }: { id: string; initial: TicketV
     <>
       {stale && <StaleNotice since={data.now} />}
       <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 py-6">
-        <h1 className="text-lg">Your token</h1>
-        <div className="mt-2 border-2 border-ink bg-ink px-5 pt-4 pb-6 text-paper">
-          <p className="text-[6rem] leading-none font-extrabold tracking-[-0.05em] text-accent-2">{data.token}</p>
-          <p className="mt-3 text-on-ink-muted">
+        <div className="flex items-baseline justify-between gap-4">
+          <h1 className="text-lg">Your token</h1>
+          <p className="text-sm text-muted">
             {data.service}
             {data.appointmentAt && `, booked for ${clock(data.appointmentAt)}`}
           </p>
         </div>
-        <div aria-live="polite" className="border-2 border-t-0 border-ink bg-paper-3 px-5 py-5">
+        <p className={`slip slip-big mt-3 w-full text-[7.5rem] ${data.status === "IN_SERVICE" ? "slip-now" : "slip-appointment"}`}>{data.token}</p>
+        <div aria-live="polite" className="panel mt-3 px-5 py-5">
           <Status data={data} />
         </div>
         <p className="mt-6 text-sm text-muted">
@@ -46,14 +46,14 @@ function Status({ data }: { data: TicketView }) {
       return (
         <>
           <h2 className="text-2xl">{data.position === 1 ? "You are next" : `You are ${ordinal(data.position ?? 0)} in line`}</h2>
-          <dl className="mt-4 grid grid-cols-2 border-t border-rule pt-3">
+          <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-rule pt-4">
             <div>
               <dt className="text-sm text-muted">Estimated wait</dt>
-              <dd className="text-xl font-extrabold">{displayWait(data.waitMinutes ?? 0)}</dd>
+              <dd className="figure mt-1 text-xl">{displayWait(data.waitMinutes ?? 0)}</dd>
             </div>
             <div>
               <dt className="text-sm text-muted">Around</dt>
-              <dd className="text-xl font-extrabold">{clock(displayStart(data.now, data.waitMinutes ?? 0))}</dd>
+              <dd className="figure mt-1 text-xl">{clock(displayStart(data.now, data.waitMinutes ?? 0))}</dd>
             </div>
           </dl>
           {data.expectedAhead > 0 && (

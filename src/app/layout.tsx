@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Chivo_Mono } from "next/font/google";
+import { Chivo, Chivo_Mono } from "next/font/google";
 import "./globals.css";
 
-const chivo = Chivo_Mono({ subsets: ["latin"], weight: ["400", "500", "800"], variable: "--font-chivo" });
+const chivo = Chivo({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-chivo" });
+const chivoMono = Chivo_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-chivo-mono" });
 
 export const metadata: Metadata = {
   title: { default: "Serial: queue desk", template: "%s | Serial" },
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={chivo.variable}>
+    <html lang="en" className={`${chivo.variable} ${chivoMono.variable}`}>
       <body>{children}</body>
     </html>
   );

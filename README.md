@@ -40,6 +40,7 @@ The app plays the rest of the day forward. It starts when the current service sh
 - A booking more than 10 minutes overdue stops holding anyone up.
 - If a service runs past its usual length, the app assumes 5 more minutes.
 - Waits are rounded up to 5 minutes, because the estimate is not more exact than that.
+- **The day ahead** on the staff desk draws this forecast to scale, so staff can see why someone is waiting.
 
 ## Assumptions
 

@@ -1,35 +1,43 @@
-/* Wayfind, platform colours. Tailwind reads these names, so `bg-ink` and `text-muted` come from here. */
+/* Tailwind reads these names, so `bg-ink` and `text-muted` come from here. */
 @theme static {
   --color-*: initial;
-  --color-paper: oklch(95.5% 0.006 250);
-  --color-paper-2: oklch(91% 0.009 250);
-  --color-paper-3: oklch(99.5% 0.005 250);
-  --color-ink: oklch(16% 0.014 262);
-  --color-ink-2: oklch(29% 0.014 262);
-  --color-muted: oklch(47% 0.016 260);
-  --color-on-ink-muted: oklch(76% 0.012 255);
-  --color-rule: oklch(80% 0.011 250);
-  --color-ink-rule: oklch(34% 0.014 262);
+  --color-paper: oklch(96.5% 0.004 250);
+  --color-paper-2: oklch(93% 0.006 250);
+  --color-paper-3: oklch(99.5% 0.002 250);
+  --color-slip: oklch(87% 0.012 250);
+  --color-ink: oklch(19% 0.014 262);
+  --color-ink-2: oklch(27% 0.014 262);
+  --color-muted: oklch(47% 0.014 260);
+  --color-on-ink-muted: oklch(77% 0.01 255);
+  --color-rule: oklch(88% 0.006 250);
+  --color-line: oklch(64% 0.012 255);
+  --color-ink-rule: oklch(33% 0.014 262);
   --color-accent: oklch(51% 0.22 264);
   --color-accent-deep: oklch(44% 0.21 264);
-  --color-accent-2: oklch(81% 0.16 82);
+  --color-now: oklch(82% 0.16 82);
   --color-accent-ink: oklch(99.5% 0.003 250);
   --color-focus: oklch(51% 0.22 264);
   --color-error: oklch(50% 0.19 27);
 
-  --font-display: var(--font-chivo), ui-monospace, monospace;
-  --font-body: var(--font-display);
-  --display-weight: 800;
-  --tracking-display: -0.03em;
+  --font-sans: var(--font-chivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-chivo-mono), ui-monospace, monospace;
 
   --text-xs: 0.8125rem;
-  --text-sm: 0.875rem;
+  --text-sm: 0.9375rem;
   --text-md: 1rem;
-  --text-lg: 1.2rem;
-  --text-xl: 1.44rem;
-  --text-2xl: 1.728rem;
-  --text-3xl: 2.074rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.4375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.125rem;
+  --text-4xl: 2.5rem;
+  --text-5xl: 3.25rem;
 
-  --dur-micro: 120ms;
+  --radius-slip: 4px;
+  --radius-control: 8px;
+  --radius-panel: 14px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-press: 140ms;
+  --dur-enter: 260ms;
   --page: 90rem;
 }
