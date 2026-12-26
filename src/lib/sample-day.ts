@@ -26,7 +26,7 @@ export function sampleDay(now: Date, day: string) {
   const w5 = ticket("WALK_IN", 5, "Jubayer Hoque", "beard-trim", "WAITING", { arrivedAt: at(-18) });
   const a2 = ticket("APPOINTMENT", 2, "Farhana Kabir", "haircut", "WAITING", { appointmentAt: slot(15), arrivedAt: at(-6) });
   const a3 = ticket("APPOINTMENT", 3, "Sohel Majumder", "beard-trim", "WAITING", { appointmentAt: slot(-35), arrivedAt: at(-9) });
-  const a4 = ticket("APPOINTMENT", 4, "Rezwana Dutta", "haircut", "BOOKED", { appointmentAt: slot(75) });
+  const a4 = ticket("APPOINTMENT", 4, "Rezwana Dutta", "haircut", "BOOKED", { appointmentAt: slot(70) });
   const a5 = ticket("APPOINTMENT", 5, "Imran Talukder", "hair-colour", "BOOKED", { appointmentAt: slot(140) });
 
   const event = (t: { id: string }, type: Prisma.QueueEventCreateManyInput["type"], minutes: number, reason?: string) => ({
