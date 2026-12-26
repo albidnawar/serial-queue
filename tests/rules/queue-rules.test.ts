@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
-  appointmentsInRow, displayStart, displayWait, freeAt, holdsSlot, pickNext, projectQueue,
+  appointmentsInRow, bookedStart, displayStart, displayWait, freeAt, holdsSlot, pickNext, projectQueue,
   type QueueTicket,
 } from "@/lib/queue-rules";
 
@@ -136,4 +136,12 @@ test("waits are rounded up to five minutes", () => {
   );
   expect(displayStart(NOW, 12)).toEqual(at(15));
   expect(displayStart(NOW, 0)).toEqual(NOW);
+});
+
+test("a booked customer sees their booked time unless the queue is running late", () => {
+  expect(bookedStart(NOW, 50, at(50))).toEqual(at(50));
+  expect(bookedStart(NOW, 52, at(48))).toEqual(at(48));
+  expect(bookedStart(NOW, 62, at(48))).toEqual(at(65));
+  // Their time has passed but the slot is still held: never show a time in the past.
+  expect(bookedStart(NOW, 0, at(-3))).toEqual(NOW);
 });

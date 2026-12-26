@@ -36,7 +36,7 @@ Staff see the reason before they call, and it is saved in the queue log.
 
 The app plays the rest of the day forward. It starts when the current service should end, picks the next customer **with the same rules**, adds the usual length of that service, and repeats.
 
-- Booked customers who have not arrived are assumed to come on time, so walk-ins are not promised a time that a booking will take. The customer's page says when this applies.
+- Booked customers who have not arrived are assumed to come on time, so walk-ins are not promised a time that a booking will take. The customer's page says when this applies, and shows the booked customer their own estimate too.
 - A booking more than 10 minutes overdue stops holding anyone up.
 - If a service runs past its usual length, the app assumes 5 more minutes.
 - Waits are rounded up to 5 minutes, because the estimate is not more exact than that.

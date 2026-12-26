@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { displayStart, displayWait, RULES } from "@/lib/queue-rules";
+import { bookedStart, displayStart, displayWait, RULES } from "@/lib/queue-rules";
 import { clock } from "@/lib/time";
 import type { TicketView } from "@/lib/views";
 import { StaleNotice } from "./stale-notice";
@@ -40,22 +40,28 @@ export function TicketStatusView({ id, initial }: { id: string; initial: TicketV
   );
 }
 
+function Estimate({ minutes, start }: { minutes: number; start: Date }) {
+  return (
+    <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-rule pt-4">
+      <div>
+        <dt className="text-sm text-muted">Estimated wait</dt>
+        <dd className="figure mt-1 text-xl">{displayWait(minutes)}</dd>
+      </div>
+      <div>
+        <dt className="text-sm text-muted">Around</dt>
+        <dd className="figure mt-1 text-xl">{clock(start)}</dd>
+      </div>
+    </dl>
+  );
+}
+
 function Status({ data }: { data: TicketView }) {
   switch (data.status) {
     case "WAITING":
       return (
         <>
           <h2 className="text-2xl">{data.position === 1 ? "You are next" : `You are ${ordinal(data.position ?? 0)} in line`}</h2>
-          <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-rule pt-4">
-            <div>
-              <dt className="text-sm text-muted">Estimated wait</dt>
-              <dd className="figure mt-1 text-xl">{displayWait(data.waitMinutes ?? 0)}</dd>
-            </div>
-            <div>
-              <dt className="text-sm text-muted">Around</dt>
-              <dd className="figure mt-1 text-xl">{clock(displayStart(data.now, data.waitMinutes ?? 0))}</dd>
-            </div>
-          </dl>
+          <Estimate minutes={data.waitMinutes ?? 0} start={displayStart(data.now, data.waitMinutes ?? 0)} />
           {data.expectedAhead > 0 && (
             <p className="mt-4 text-sm">
               This includes time kept for {data.expectedAhead === 1 ? "a booked customer who is" : `${data.expectedAhead} booked customers who are`} still on the way.
@@ -71,8 +77,11 @@ function Status({ data }: { data: TicketView }) {
       return (
         <>
           <h2 className="text-2xl">You are booked for {data.appointmentAt && clock(data.appointmentAt)}</h2>
-          <p className="mt-3">
-            Tell the desk when you arrive. Your slot is kept for {RULES.graceMinutes} minutes after that time. Later than that, you queue by arrival time.
+          {data.waitMinutes !== null && data.appointmentAt && (
+            <Estimate minutes={data.waitMinutes} start={bookedStart(data.now, data.waitMinutes, data.appointmentAt)} />
+          )}
+          <p className="mt-4">
+            Tell the desk when you arrive, and you will see your place in line here. Your slot is kept for {RULES.graceMinutes} minutes after that time. Later than that, you queue by arrival time.
           </p>
         </>
       );

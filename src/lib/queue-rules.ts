@@ -257,6 +257,16 @@ const roundWait = (minutes: number) => Math.max(0, Math.ceil(minutes / 5) * 5);
 export const displayStart = (now: Date | string, minutes: number) =>
   addMinutes(new Date(now), roundWait(minutes));
 
+/**
+ * When a booked customer who is not here yet should expect to start. A forecast
+ * within 5 minutes of the booked time counts as on time.
+ */
+export function bookedStart(now: Date | string, minutes: number, appointmentAt: Date | string): Date {
+  const booked = new Date(appointmentAt);
+  const onTime = addMinutes(new Date(now), minutes) < addMinutes(booked, 5);
+  return onTime && booked >= new Date(now) ? booked : displayStart(now, minutes);
+}
+
 export function displayWait(minutes: number): string {
   if (minutes <= 0) return "Now";
   const rounded = roundWait(minutes);

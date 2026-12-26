@@ -142,6 +142,14 @@ test("on a phone, staff can add and call, and every control is big enough to tap
   await context.close();
 });
 
+test("a booked customer who is not here yet sees an estimated wait", async ({ page }) => {
+  await page.getByRole("button", { name: "Load sample day" }).click();
+  await page.getByRole("button", { name: "QR code for A5" }).click();
+  await page.goto((await page.getByRole("link", { name: "Open the customer's page" }).getAttribute("href"))!);
+  await expect(page.getByText(/You are booked for/)).toBeVisible();
+  await expect(page.locator("dl")).toContainText(/Estimated wait\s*2 h/);
+});
+
 test("the customer page slip matches the kind of booking", async ({ page }) => {
   await page.getByRole("button", { name: "Load sample day" }).click();
   for (const [token, kind] of [["W4", /slip-walk-in/], ["A2", /slip-appointment/]] as const) {
