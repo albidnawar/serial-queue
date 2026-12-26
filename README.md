@@ -8,6 +8,8 @@ A token queue for a small clinic or salon. Staff add customers and call the next
 | Public board | `/board` | The waiting room. Tokens and waits only |
 | My token | `/t/<random id>` | One customer, by QR code or link |
 
+**Live demo:** https://serial-queue.vercel.app
+
 To try it, open the staff desk and press **Load sample day**. Every name in it is made up.
 
 ## The problem
